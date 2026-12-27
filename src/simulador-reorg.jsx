@@ -78,11 +78,13 @@ const VALIDACIONES = [
 
 // ---- Tokens de marca H&A (apps digitales internas) ----
 const C = {
-  navy: "#1E3A5F", navyDeep: "#0F2133", celeste: "#00ACD4", celesteDark: "#0090B4",
-  txt2: "#4A6080", txt3: "#8FA3BA", borde: "#DDE5EF", off: "#F4F7FA",
+  navy: "#1E3A5F", navyDeep: "#0F2133", celeste: "#007896", celesteDark: "#006079",
+  txt2: "#4A6080", txt3: "#5B6E86", claro: "#C9D6E4", borde: "#DDE5EF", off: "#F4F7FA",
   ok: "#22C55E", warn: "#F59E0B", err: "#E85518", gris: "#8C837B",
+  // Tx: el mismo estado, para texto. claro: texto secundario sobre navy.
+  okTx: "#136B45", warnTx: "#8A5008", errTx: "#B53D0D", grisTx: "#6B635C",
 };
-const font = { fontFamily: "'Source Sans Pro', Arial, Helvetica, sans-serif" };
+const font = { fontFamily: "'Plus Jakarta Sans', 'Source Sans Pro', Arial, Helvetica, sans-serif" };
 
 // ---- Helpers de liquidaciones ----
 let _idSeq = 0;
@@ -134,17 +136,28 @@ function inferirTipo(tipoTexto) {
 
 const formatN = (n) => Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".0", "");
 
-function Badge({ color, children }) {
+function Badge({ color, oscuro, children }) {
   const rgb = { [C.ok]: "34,197,94", [C.warn]: "245,158,11", [C.err]: "232,85,24", [C.celeste]: "0,172,212", [C.gris]: "140,131,123" }[color] || "0,172,212";
+  const texto = oscuro ? "#FFF" : { [C.ok]: C.okTx, [C.warn]: C.warnTx, [C.err]: C.errTx, [C.gris]: C.grisTx }[color] || color;
   return (
-    <span style={{ background: `rgba(${rgb},0.12)`, border: `1px solid rgba(${rgb},0.32)`, color, borderRadius: 9999, padding: "3px 12px", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
+    <span style={{ background: `rgba(${rgb},0.12)`, border: `1px solid rgba(${rgb},0.32)`, color: texto, borderRadius: 9999, padding: "3px 12px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
       {children}
     </span>
   );
 }
 
+// Ícono de línea: el cliente lo atiende un equipo.
+function IcoEquipo() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "-0.24em", marginLeft: 4 }}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4a6.5 6.5 0 0 1 3.5 5.6" />
+    </svg>
+  );
+}
+
 function SectionLabel({ children }) {
-  return <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", color: C.celeste, marginBottom: 10 }}>{children}</div>;
+  return <div style={{ fontSize: 12, fontWeight: 700, color: C.celeste, marginBottom: 10 }}>{children}</div>;
 }
 
 const BTN_BASE = { ...font, cursor: "pointer", border: `1px solid ${C.borde}`, background: "#FFF", color: C.navy, borderRadius: 9999, padding: "7px 16px", fontSize: 12, fontWeight: 600 };
@@ -480,7 +493,7 @@ export default function SimuladorReorg() {
   const cfgSel = clienteSel ? configClientes[clienteSel.id] : null;
 
   const slider = (key, label) => (
-    <label key={key} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 150, flex: 1 }}>
+    <label key={key} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 176, flex: 1, whiteSpace: "nowrap" }}>
       <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: C.navy }}>
         {label}
         <input type="number" min="0" max="100" value={pesos[key]}
@@ -499,7 +512,7 @@ export default function SimuladorReorg() {
   // Chip de cliente: draggable, seleccionable por click
   const chipCliente = (c, { movido, sel, tieneEquipo, esEquipo, lider }) => {
     const estilo = {
-      ...font, cursor: "pointer", fontSize: 11.5, fontWeight: 600, padding: "4px 10px", borderRadius: 9999,
+      ...font, cursor: "pointer", fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 9999,
       background: sel ? C.celeste : esEquipo ? "rgba(140,131,123,0.10)" : movido ? "rgba(0,172,212,0.12)" : C.off,
       color: sel ? "#FFF" : esEquipo ? C.txt2 : C.navy,
       border: sel ? `1px solid ${C.celesteDark}` : esEquipo ? `1px dashed ${C.borde}` : movido ? "1px solid rgba(0,172,212,0.45)" : `1px solid ${C.borde}`,
@@ -519,8 +532,8 @@ export default function SimuladorReorg() {
         title={titulo}
         style={estilo}
       >
-        {c.nombre} <span style={{ opacity: 0.65 }}>·C{getComp(c)}</span>
-        {tieneEquipo && " 👥"}{movido && " ↩"}{esEquipo && ` ·equipo de ${lider}`}
+        {c.nombre} <span style={{ fontWeight: 500 }}>·C{getComp(c)}</span>
+        {tieneEquipo && <IcoEquipo />}{movido && " ↩"}{esEquipo && ` ·equipo de ${lider}`}
       </button>
     );
   };
@@ -529,20 +542,20 @@ export default function SimuladorReorg() {
     <div style={{ ...font, background: C.off, minHeight: "100vh", color: C.navy }}>
       {/* Header */}
       <header style={{ background: C.navyDeep, padding: "18px 24px", display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-        <div style={{ width: 44, height: 44, borderRadius: "50%", background: C.celeste, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#FFF", fontWeight: 700, fontSize: 16, letterSpacing: "-0.5px", fontStyle: "italic" }}>H&A</div>
+        <img src={`${import.meta.env.BASE_URL}isotipo.svg`} alt="H&A" width={44} height={44} style={{ borderRadius: "50%", flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 220 }}>
           <h1 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: "#FFF" }}>Simulador de Reorganización — Payroll</h1>
-          <div style={{ fontSize: 12, color: C.txt3 }}>Sandbox de reasignaciones · nunca escribe en Monday · click o arrastrá chips para mover · escenarios persistentes</div>
+          <div style={{ fontSize: 12, color: C.claro }}>Sandbox de reasignaciones · nunca escribe en Monday · click o arrastrá chips para mover · escenarios persistentes</div>
         </div>
-        <Badge color={C.celeste}>Snapshot Matrix · {SNAPSHOT_DATE}</Badge>
-        {escenarioActual && <Badge color={C.ok}>Escenario: {escenarioActual}</Badge>}
+        <Badge oscuro color={C.celeste}>Snapshot Matrix · {SNAPSHOT_DATE}</Badge>
+        {escenarioActual && <Badge oscuro color={C.ok}>Escenario: {escenarioActual}</Badge>}
       </header>
 
       <main style={{ maxWidth: 1240, margin: "0 auto", padding: "20px 20px 60px" }}>
 
         {/* Cómo usar */}
         <section style={{ marginBottom: 14, background: "rgba(0,172,212,0.06)", border: `1px solid rgba(0,172,212,0.22)`, borderRadius: 14, padding: "11px 18px" }}>
-          <button onClick={() => setVerAyuda(v => !v)} style={{ ...font, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 700, color: C.celesteDark, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+          <button onClick={() => setVerAyuda(v => !v)} style={{ ...font, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 700, color: C.celesteDark }}>
             Cómo usar {verAyuda ? "▾" : "▸"}
           </button>
           {verAyuda && (
@@ -566,7 +579,7 @@ export default function SimuladorReorg() {
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-            <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11, fontWeight: 600, color: C.navy }}>
+            <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, fontWeight: 600, color: C.navy }}>
               <span>SLA quincenas <span style={{ color: C.txt3, fontWeight: 500 }}>(días hábiles entre etapas)</span></span>
               <input type="number" min="0" step="0.5" value={slaQuincena} onChange={e => setSlaQuincena(Math.max(0, +e.target.value || 0))} style={{ ...font, width: 80, padding: "6px 8px", border: `1px solid ${C.borde}`, borderRadius: 8, fontSize: 13, color: C.navy }} />
             </label>
@@ -583,7 +596,7 @@ export default function SimuladorReorg() {
         {/* Escenarios guardados */}
         <section style={{ marginTop: 14, background: "#FFF", border: `1px solid ${C.borde}`, borderRadius: 14, padding: "12px 18px", boxShadow: "0 1px 4px rgba(30,58,95,0.06)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <button onClick={() => setVerEscenarios(v => !v)} style={{ ...font, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 700, color: C.celeste, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <button onClick={() => setVerEscenarios(v => !v)} style={{ ...font, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 700, color: C.celeste }}>
               Escenarios ({escenarios.length}) {verEscenarios ? "▾" : "▸"}
             </button>
             {/* Guardar rápido */}
@@ -603,8 +616,8 @@ export default function SimuladorReorg() {
                 Guardar
               </button>
             </div>
-            <button onClick={exportarEscenarios} style={{ ...font, ...BTN_BASE, fontSize: 11 }}>Exportar JSON</button>
-            <label style={{ ...font, ...BTN_BASE, fontSize: 11, cursor: "pointer" }}>
+            <button onClick={exportarEscenarios} style={{ ...font, ...BTN_BASE, fontSize: 12 }}>Exportar JSON</button>
+            <label style={{ ...font, ...BTN_BASE, fontSize: 12, cursor: "pointer" }}>
               Importar JSON
               <input type="file" accept=".json" onChange={importarEscenarios} style={{ display: "none" }} />
             </label>
@@ -617,11 +630,11 @@ export default function SimuladorReorg() {
               {escenarios.map(e => (
                 <div key={e.nombre} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: `1px solid ${C.borde}` }}>
                   <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: C.navy }}>{e.nombre}</span>
-                  <span style={{ fontSize: 11, color: C.txt3, minWidth: 120 }}>{e.creado}</span>
-                  <button onClick={() => cargarEscenario(e.nombre)} style={{ ...font, background: e.nombre === escenarioActual ? C.celeste : C.off, color: e.nombre === escenarioActual ? "#FFF" : C.navy, border: `1px solid ${e.nombre === escenarioActual ? C.celesteDark : C.borde}`, borderRadius: 9999, padding: "5px 14px", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>
+                  <span style={{ fontSize: 12, color: C.txt3, minWidth: 120 }}>{e.creado}</span>
+                  <button onClick={() => cargarEscenario(e.nombre)} style={{ ...font, background: e.nombre === escenarioActual ? C.celeste : C.off, color: e.nombre === escenarioActual ? "#FFF" : C.navy, border: `1px solid ${e.nombre === escenarioActual ? C.celesteDark : C.borde}`, borderRadius: 9999, padding: "5px 14px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
                     {e.nombre === escenarioActual ? "Activo" : "Cargar"}
                   </button>
-                  <button onClick={() => eliminarEscenario(e.nombre)} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "5px 12px", fontSize: 11, fontWeight: 600, color: C.err, cursor: "pointer" }}>
+                  <button onClick={() => eliminarEscenario(e.nombre)} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "5px 12px", fontSize: 12, fontWeight: 600, color: C.errTx, cursor: "pointer" }}>
                     Eliminar
                   </button>
                 </div>
@@ -633,12 +646,12 @@ export default function SimuladorReorg() {
         {/* Filtro de analistas */}
         <section style={{ marginTop: 14, background: "#FFF", border: `1px solid ${C.borde}`, borderRadius: 14, padding: "12px 18px", boxShadow: "0 1px 4px rgba(30,58,95,0.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <button onClick={() => setVerAnalistas(v => !v)} style={{ ...font, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 700, color: C.celeste, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+            <button onClick={() => setVerAnalistas(v => !v)} style={{ ...font, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 700, color: C.celeste }}>
               Analistas activos ({ANALISTAS.length - analistasExcluidos.size} / {ANALISTAS.length}) {verAnalistas ? "▾" : "▸"}
             </button>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {analistasExcluidos.size > 0 && (
-                <button onClick={incluirTodos} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "5px 14px", fontSize: 11, fontWeight: 600, color: C.txt2, cursor: "pointer" }}>
+                <button onClick={incluirTodos} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "5px 14px", fontSize: 12, fontWeight: 600, color: C.txt2, cursor: "pointer" }}>
                   Incluir todos
                 </button>
               )}
@@ -649,7 +662,7 @@ export default function SimuladorReorg() {
             <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
               {ORDEN_JEFATURAS.map(jef => (
                 <div key={jef} style={{ background: C.off, borderRadius: 10, padding: "8px 10px" }}>
-                  <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: C.txt3, marginBottom: 6 }}>Jef. {jef}</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: C.txt3, marginBottom: 6 }}>Jef. {jef}</div>
                   {ANALISTAS.filter(a => a.jefatura === jef).map(a => (
                     <label key={a.nombre} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, color: C.navy, padding: "3px 0", cursor: "pointer" }}>
                       <input type="checkbox" checked={!analistasExcluidos.has(a.nombre)} onChange={() => toggleExcluido(a.nombre)} style={{ accentColor: C.celeste }} />
@@ -664,7 +677,7 @@ export default function SimuladorReorg() {
 
         {/* Validación de datos */}
         <section style={{ marginTop: 14, background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.32)", borderRadius: 14, padding: "12px 18px" }}>
-          <button onClick={() => setVerValidacion(v => !v)} style={{ ...font, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 700, color: "#B07408", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+          <button onClick={() => setVerValidacion(v => !v)} style={{ ...font, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 12, fontWeight: 700, color: C.warnTx }}>
             Notas de datos ({VALIDACIONES.length}) {verValidacion ? "▾" : "▸"}
           </button>
           {verValidacion && (
@@ -700,7 +713,7 @@ export default function SimuladorReorg() {
                   style={{ ...font, width: 46, padding: "4px 6px", borderRadius: 6, border: "none", fontSize: 12, fontWeight: 700, color: C.navy, textAlign: "center" }}
                 />
                 {overrides[clienteSel.id]?.complejidad !== undefined && (
-                  <span style={{ fontSize: 10, color: "rgba(255,255,255,0.45)" }}>(base {clienteSel.complejidad})</span>
+                  <span style={{ fontSize: 12, color: C.claro }}>(base {clienteSel.complejidad})</span>
                 )}
               </label>
               {/* Override pays */}
@@ -711,12 +724,12 @@ export default function SimuladorReorg() {
                   style={{ ...font, width: 72, padding: "4px 6px", borderRadius: 6, border: "none", fontSize: 12, fontWeight: 700, color: C.navy, textAlign: "center" }}
                 />
                 {overrides[clienteSel.id]?.pays !== undefined && (
-                  <span style={{ fontSize: 10, color: "rgba(255,255,255,0.45)" }}>(base {clienteSel.pays})</span>
+                  <span style={{ fontSize: 12, color: C.claro }}>(base {clienteSel.pays})</span>
                 )}
               </label>
               {(overrides[clienteSel.id]?.complejidad !== undefined || overrides[clienteSel.id]?.pays !== undefined) && (
                 <button onClick={() => setOverrides(prev => { const { [clienteSel.id]: _, ...rest } = prev; return rest; })}
-                  style={{ ...font, background: "rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.7)", border: "none", borderRadius: 9999, padding: "4px 10px", fontSize: 11, cursor: "pointer" }}>
+                  style={{ ...font, background: "rgba(255,255,255,0.12)", color: "#FFF", border: "none", borderRadius: 9999, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>
                   Restablecer
                 </button>
               )}
@@ -731,7 +744,7 @@ export default function SimuladorReorg() {
               <div style={{ background: "#FFF", color: C.navy, maxHeight: "44vh", overflowY: "auto", padding: "14px 18px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 10 }}>
                   <SectionLabel>Liquidaciones de {clienteSel.nombre}</SectionLabel>
-                  <button onClick={() => regenerarDefault(clienteSel.id)} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "5px 14px", fontSize: 11, fontWeight: 600, color: C.txt2, cursor: "pointer" }}>
+                  <button onClick={() => regenerarDefault(clienteSel.id)} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "5px 14px", fontSize: 12, fontWeight: 600, color: C.txt2, cursor: "pointer" }}>
                     ⟳ Restaurar default
                   </button>
                 </div>
@@ -757,36 +770,36 @@ export default function SimuladorReorg() {
                   <div key={liq.id} style={{ marginBottom: 12, padding: "10px 12px", background: C.off, borderRadius: 10, border: `1px solid ${C.borde}` }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
                       <input value={liq.etiqueta} onChange={e => renombrarLiquidacion(clienteSel.id, liq.id, e.target.value)} style={{ ...font, fontSize: 13, fontWeight: 700, color: C.navy, border: "none", background: "transparent", borderBottom: `1px dashed ${C.borde}`, padding: "2px 4px", flex: 1, minWidth: 140 }} />
-                      <label title="Fecha del corte de novedades" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: C.txt2 }}>
-                        <span style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontSize: 10, color: C.celeste }}>Cut Off</span>
+                      <label title="Fecha del corte de novedades" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, color: C.txt2 }}>
+                        <span style={{ fontSize: 12, color: C.celeste }}>Cut Off</span>
                         <input type="date" value={cutoffs[liq.id] || ""} onChange={e => setCutoff(liq.id, e.target.value)} style={{ ...font, padding: "3px 6px", border: `1px solid ${C.borde}`, borderRadius: 8, fontSize: 12, color: C.navy }} />
                         {cutoffs[liq.id] && (
                           <button onClick={() => setCutoff(liq.id, "")} style={{ ...font, background: "none", border: "none", color: C.txt3, cursor: "pointer", fontSize: 13, padding: "0 4px", lineHeight: 1 }}>×</button>
                         )}
                       </label>
-                      <button onClick={() => eliminarLiquidacion(clienteSel.id, liq.id)} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "3px 10px", fontSize: 11, fontWeight: 600, color: C.err, cursor: "pointer" }}>Eliminar</button>
+                      <button onClick={() => eliminarLiquidacion(clienteSel.id, liq.id)} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "3px 10px", fontSize: 12, fontWeight: 600, color: C.errTx, cursor: "pointer" }}>Eliminar</button>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
                       {liq.instancias.map((inst, idx) => (
                         <div key={inst.id} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "#FFF", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "3px 4px 3px 10px" }}>
-                          <input value={inst.nombre} onChange={e => editarInstancia(clienteSel.id, liq.id, inst.id, "nombre", e.target.value)} style={{ ...font, fontSize: 11.5, fontWeight: 600, color: C.navy, border: "none", outline: "none", background: "transparent", width: Math.max(60, (inst.nombre?.length || 6) * 7) }} />
-                          <span style={{ fontSize: 10, color: C.txt3, fontWeight: 600 }}>+</span>
+                          <input value={inst.nombre} onChange={e => editarInstancia(clienteSel.id, liq.id, inst.id, "nombre", e.target.value)} style={{ ...font, fontSize: 12, fontWeight: 600, color: C.navy, border: "none", outline: "none", background: "transparent", width: Math.max(60, (inst.nombre?.length || 6) * 7.8) }} />
+                          <span style={{ fontSize: 12, color: C.txt3, fontWeight: 600 }}>+</span>
                           <input type="number" min="0" step="0.5" value={inst.slaHabiles}
                             onChange={e => editarInstancia(clienteSel.id, liq.id, inst.id, "slaHabiles", Math.max(0, +e.target.value || 0))}
                             title={idx === 0 ? "Cut Off no usa SLA" : "Días hábiles desde la etapa anterior"}
-                            style={{ ...font, width: 42, fontSize: 11.5, fontWeight: 700, color: C.celeste, textAlign: "right", border: "none", background: "transparent", outline: "none" }} />
-                          <span style={{ fontSize: 10, color: C.txt3, fontWeight: 600 }}>d</span>
+                            style={{ ...font, width: 42, fontSize: 12, fontWeight: 700, color: C.celeste, textAlign: "right", border: "none", background: "transparent", outline: "none" }} />
+                          <span style={{ fontSize: 12, color: C.txt3, fontWeight: 600 }}>d</span>
                           <button onClick={() => eliminarInstancia(clienteSel.id, liq.id, inst.id)} style={{ background: "none", border: "none", color: C.txt3, cursor: "pointer", fontSize: 13, padding: "0 6px", lineHeight: 1 }}>×</button>
                         </div>
                       ))}
-                      <button onClick={() => agregarInstancia(clienteSel.id, liq.id)} style={{ ...font, background: "transparent", border: `1px dashed ${C.celeste}`, color: C.celesteDark, borderRadius: 9999, padding: "3px 12px", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>+ Etapa</button>
+                      <button onClick={() => agregarInstancia(clienteSel.id, liq.id)} style={{ ...font, background: "transparent", border: `1px dashed ${C.celeste}`, color: C.celesteDark, borderRadius: 9999, padding: "3px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ Etapa</button>
                     </div>
                   </div>
                 ))}
                 <button onClick={() => agregarLiquidacion(clienteSel.id)} style={{ ...font, background: C.navy, color: "#FFF", border: "none", borderRadius: 9999, padding: "7px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
                   + Liquidación
                 </button>
-                <div style={{ marginTop: 10, fontSize: 11, color: C.txt3 }}>
+                <div style={{ marginTop: 10, fontSize: 12, color: C.txt3 }}>
                   SLA quincenas: <strong>{slaQuincena}</strong> día(s) hábil(es) entre etapas (editable en Controles).
                 </div>
               </div>
@@ -802,7 +815,7 @@ export default function SimuladorReorg() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, flexWrap: "wrap" }}>
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: C.navy }}>Sin asignar</div>
-                  <div style={{ fontSize: 11, color: C.txt2 }}>Clientes cuyo analista actual fue excluido del escenario.</div>
+                  <div style={{ fontSize: 12, color: C.txt2 }}>Clientes cuyo analista actual fue excluido del escenario.</div>
                 </div>
                 <Badge color={C.warn}>{formatN(sinAsignar.n)} clientes</Badge>
               </div>
@@ -841,20 +854,20 @@ export default function SimuladorReorg() {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                         <div>
                           <div style={{ fontSize: 14, fontWeight: 700 }}>{a.nombre}</div>
-                          <div style={{ fontSize: 10.5, color: C.txt3, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Jef. {a.jefatura}</div>
+                          <div style={{ fontSize: 12, color: C.txt3, fontWeight: 600 }}>Jef. {a.jefatura}</div>
                         </div>
                         <Badge color={sem.color}>{sem.label}</Badge>
                       </div>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 10 }}>
                         <span style={{ fontSize: 30, fontWeight: 700, color: C.celeste, lineHeight: 1 }}>{s.score}</span>
-                        <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: C.txt3 }}>Carga</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: C.txt3 }}>Carga</span>
                         {delta !== 0 && (
-                          <span style={{ fontSize: 12, fontWeight: 700, color: delta > 0 ? C.err : C.ok }}>
+                          <span style={{ fontSize: 12, fontWeight: 700, color: delta > 0 ? C.errTx : C.okTx }}>
                             {delta > 0 ? "▲" : "▼"} {Math.abs(delta)} <span style={{ color: C.txt3, fontWeight: 600 }}>(antes {base})</span>
                           </span>
                         )}
                       </div>
-                      <div style={{ display: "flex", gap: 12, marginTop: 8, fontSize: 11.5, color: C.txt2 }}>
+                      <div style={{ display: "flex", gap: 12, marginTop: 8, fontSize: 12, color: C.txt2 }}>
                         <span><strong style={{ color: C.navy }}>{formatN(s.n)}</strong> clientes</span>
                         <span>Σ compl <strong style={{ color: C.navy }}>{formatN(s.comp)}</strong></span>
                         <span>Σ pays <strong style={{ color: C.navy }}>{Math.round(s.pays).toLocaleString("es-AR")}</strong></span>
@@ -870,7 +883,7 @@ export default function SimuladorReorg() {
                           movido: false, sel: seleccionado === c.id, tieneEquipo: false, esEquipo: true, lider: c.consultor,
                         }))}
                         {clientesDirectos.length === 0 && clientesEquipo.length === 0 && (
-                          <span style={{ fontSize: 11.5, color: isDragTarget ? C.celeste : C.txt3, fontWeight: isDragTarget ? 700 : 400 }}>
+                          <span style={{ fontSize: 12, color: isDragTarget ? C.celeste : C.txt3, fontWeight: isDragTarget ? 700 : 400 }}>
                             {isDragTarget ? "Soltar acá →" : "Sin clientes asignados — podés moverle alguno."}
                           </span>
                         )}
@@ -932,7 +945,7 @@ export default function SimuladorReorg() {
               <>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
                   <thead>
-                    <tr style={{ textAlign: "left", color: C.txt3, textTransform: "uppercase", fontSize: 10, letterSpacing: "0.07em" }}>
+                    <tr style={{ textAlign: "left", color: C.txt3, fontSize: 12 }}>
                       <th style={{ padding: "6px 8px" }}>Cliente</th><th style={{ padding: "6px 8px" }}>De</th><th style={{ padding: "6px 8px" }}>A</th><th style={{ padding: "6px 8px" }}>Jefatura</th><th></th>
                     </tr>
                   </thead>
@@ -944,7 +957,7 @@ export default function SimuladorReorg() {
                         <td style={{ padding: "8px" }}>{m.a} <span style={{ color: C.txt3 }}>({m.jefA})</span></td>
                         <td style={{ padding: "8px" }}>{m.cambiaJef ? <Badge color={C.warn}>Cambia: {m.jefDe} → {m.jefA}</Badge> : <Badge color={C.gris}>Sin cambio</Badge>}</td>
                         <td style={{ padding: "8px", textAlign: "right" }}>
-                          <button onClick={() => deshacer(m.id)} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "4px 12px", fontSize: 11, fontWeight: 600, color: C.txt2, cursor: "pointer" }}>Deshacer</button>
+                          <button onClick={() => deshacer(m.id)} style={{ ...font, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "4px 12px", fontSize: 12, fontWeight: 600, color: C.txt2, cursor: "pointer" }}>Deshacer</button>
                         </td>
                       </tr>
                     ))}
@@ -957,8 +970,8 @@ export default function SimuladorReorg() {
           </div>
         </section>
 
-        <footer style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 10, color: C.gris, fontSize: 11.5 }}>
-          <div style={{ width: 26, height: 26, borderRadius: "50%", background: C.celeste, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#FFF", fontWeight: 700, fontSize: 9, fontStyle: "italic" }}>H&A</div>
+        <footer style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 10, color: C.grisTx, fontSize: 12 }}>
+          <img src={`${import.meta.env.BASE_URL}isotipo.svg`} alt="" width={26} height={26} style={{ borderRadius: "50%", flexShrink: 0 }} />
           <span>Hidalgo & Asociados · Fuente: Matrix Complejidad Clientes (6552205482) · Score = {Math.round(100 * w.comp)}% compl + {Math.round(100 * w.cant)}% cant + {Math.round(100 * w.pays)}% pays, normalizado contra el máximo del escenario base.</span>
         </footer>
       </main>

@@ -141,12 +141,12 @@ function parsePegado(texto, filas) {
 
 function ChipEstado({ tipo, C }) {
   const cfg = {
-    confirmado: { rgb: "34,197,94", color: C.ok, label: "Confirmado" },
-    default: { rgb: "245,158,11", color: "#B07408", label: "Default" },
-    vacia: { rgb: "140,131,123", color: C.gris, label: "Sin fecha" },
+    confirmado: { rgb: "34,197,94", color: C.okTx, label: "Confirmado" },
+    default: { rgb: "245,158,11", color: C.warnTx, label: "Default" },
+    vacia: { rgb: "140,131,123", color: C.grisTx, label: "Sin fecha" },
   }[tipo];
   return (
-    <span style={{ background: `rgba(${cfg.rgb},0.12)`, border: `1px solid rgba(${cfg.rgb},0.32)`, color: cfg.color, borderRadius: 9999, padding: "2px 10px", fontSize: 10.5, fontWeight: 700, whiteSpace: "nowrap" }}>
+    <span style={{ background: `rgba(${cfg.rgb},0.12)`, border: `1px solid rgba(${cfg.rgb},0.32)`, color: cfg.color, borderRadius: 9999, padding: "2px 10px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
       {cfg.label}
     </span>
   );
@@ -239,9 +239,9 @@ export default function PanelCutoffs({
     if (r.ok > 0 && r.errores.length === 0) setTextoPegado("");
   };
 
-  const btn = (extra = {}) => ({ ...font, cursor: "pointer", fontSize: 11.5, fontWeight: 600, borderRadius: 9999, padding: "6px 14px", border: `1px solid ${C.borde}`, background: "#FFF", color: C.navy, ...extra });
+  const btn = (extra = {}) => ({ ...font, cursor: "pointer", fontSize: 12, fontWeight: 600, borderRadius: 9999, padding: "6px 14px", border: `1px solid ${C.borde}`, background: "#FFF", color: C.navy, ...extra });
   const btnPrimario = (disabled) => ({ ...font, cursor: disabled ? "default" : "pointer", fontSize: 12, fontWeight: 700, borderRadius: 9999, padding: "7px 16px", border: "none", background: disabled ? C.borde : C.celeste, color: disabled ? C.txt3 : "#FFF" });
-  const lbl = { display: "flex", flexDirection: "column", gap: 4, fontSize: 11, fontWeight: 600, color: C.navy };
+  const lbl = { display: "flex", flexDirection: "column", gap: 4, fontSize: 12, fontWeight: 600, color: C.navy };
   const inputCss = { ...font, padding: "5px 8px", border: `1px solid ${C.borde}`, borderRadius: 8, fontSize: 12.5, color: C.navy, background: "#FFF" };
 
   return (
@@ -252,7 +252,7 @@ export default function PanelCutoffs({
           <button onClick={() => setExpanded((e) => !e)} style={{ ...font, background: "none", border: "none", color: "#FFF", fontSize: 13, fontWeight: 700, cursor: "pointer", padding: 0 }}>
             Carga de cut-offs {expanded ? "▾" : "▸"}
           </button>
-          <span style={{ fontSize: 11, color: C.txt3 }}>
+          <span style={{ fontSize: 12, color: C.claro }}>
             {stats.confirmado} confirmadas · {stats.default} default · {stats.vacia} vacías
           </span>
         </div>
@@ -283,7 +283,7 @@ export default function PanelCutoffs({
               <button onClick={() => { setVerPegado((v) => !v); setResultado(null); }} style={btn()}>
                 Pegar desde Excel {verPegado ? "▾" : "▸"}
               </button>
-              <button onClick={copiarPlantilla} style={btn(copiado ? { borderColor: "rgba(34,197,94,0.45)", color: "#15803D" } : {})}>
+              <button onClick={copiarPlantilla} style={btn(copiado ? { borderColor: "rgba(34,197,94,0.45)", color: C.okTx } : {})}>
                 {copiado ? "Plantilla copiada ✓" : "Copiar plantilla"}
               </button>
             </div>
@@ -291,7 +291,7 @@ export default function PanelCutoffs({
             {/* Pegado desde Excel */}
             {verPegado && (
               <div style={{ marginBottom: 12, background: C.off, border: `1px solid ${C.borde}`, borderRadius: 10, padding: "10px 12px" }}>
-                <div style={{ fontSize: 11.5, color: C.txt2, marginBottom: 6, lineHeight: 1.5 }}>
+                <div style={{ fontSize: 12, color: C.txt2, marginBottom: 6, lineHeight: 1.5 }}>
                   Pegá filas <strong>Cliente | Liquidación | Fecha</strong> (separadas por tab —copiar desde Excel—, «;» o «,»).
                   Fechas <strong>DD/MM/YYYY</strong> o <strong>YYYY-MM-DD</strong>. Tip: «Copiar plantilla» te da la grilla exacta para completar.
                   Lo importado entra como <strong>confirmado</strong>; las filas sin fecha se saltean.
@@ -309,9 +309,9 @@ export default function PanelCutoffs({
                 </div>
                 {resultado && (
                   <div style={{ marginTop: 8, fontSize: 12 }}>
-                    {resultado.ok > 0 && <div style={{ color: "#15803D", fontWeight: 700 }}>✓ {resultado.ok} cut-off{resultado.ok === 1 ? "" : "s"} aplicado{resultado.ok === 1 ? "" : "s"} como confirmado{resultado.ok === 1 ? "" : "s"}.</div>}
+                    {resultado.ok > 0 && <div style={{ color: C.okTx, fontWeight: 700 }}>✓ {resultado.ok} cut-off{resultado.ok === 1 ? "" : "s"} aplicado{resultado.ok === 1 ? "" : "s"} como confirmado{resultado.ok === 1 ? "" : "s"}.</div>}
                     {resultado.errores.length > 0 && (
-                      <ul style={{ margin: "4px 0 0", paddingLeft: 18, color: C.err }}>
+                      <ul style={{ margin: "4px 0 0", paddingLeft: 18, color: C.errTx }}>
                         {resultado.errores.map((e, i) => <li key={i}>{e}</li>)}
                       </ul>
                     )}
@@ -327,7 +327,7 @@ export default function PanelCutoffs({
                 <thead>
                   <tr>
                     {["Cliente", "Liquidación", "Cut-off", "Estado", ""].map((h, i) => (
-                      <th key={i} style={{ position: "sticky", top: 0, zIndex: 1, background: "#FFF", borderBottom: `2px solid ${C.borde}`, padding: "7px 10px", textAlign: "left", fontSize: 10, color: C.txt3, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                      <th key={i} style={{ position: "sticky", top: 0, zIndex: 1, background: "#FFF", borderBottom: `2px solid ${C.borde}`, padding: "7px 10px", textAlign: "left", fontSize: 12, color: C.txt3, fontWeight: 700 }}>
                         {h}
                       </th>
                     ))}
@@ -355,7 +355,7 @@ export default function PanelCutoffs({
                         </td>
                         <td style={{ borderBottom: `1px solid ${C.borde}`, padding: "4px 10px", whiteSpace: "nowrap" }}>
                           {est === "default" && (
-                            <button onClick={() => confirmarCutoff(f.liq.id)} title="Confirmar esta fecha como real (sin cambiarla)" style={{ ...font, cursor: "pointer", fontSize: 11, fontWeight: 700, borderRadius: 9999, padding: "3px 12px", border: "1px solid rgba(34,197,94,0.45)", background: "rgba(34,197,94,0.12)", color: "#15803D" }}>
+                            <button onClick={() => confirmarCutoff(f.liq.id)} title="Confirmar esta fecha como real (sin cambiarla)" style={{ ...font, cursor: "pointer", fontSize: 12, fontWeight: 700, borderRadius: 9999, padding: "3px 12px", border: "1px solid rgba(34,197,94,0.45)", background: "rgba(34,197,94,0.12)", color: C.okTx }}>
                               ✓ Confirmar
                             </button>
                           )}
@@ -382,12 +382,12 @@ export default function PanelCutoffs({
             {/* Clientes sin tipo de liquidación: no tienen fila arriba, pero hay que poder cargarlos */}
             {sinLiq.length > 0 && (
               <div style={{ marginTop: 12, background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.32)", borderRadius: 10, padding: "9px 12px" }}>
-                <div style={{ fontSize: 11.5, color: "#7A5104", fontWeight: 600, marginBottom: 6 }}>
+                <div style={{ fontSize: 12, color: "#7A5104", fontWeight: 600, marginBottom: 6 }}>
                   {sinLiq.length} cliente{sinLiq.length === 1 ? "" : "s"} sin tipo de liquidación — no generan ciclo ni cut-off. Tocá uno para definir su tipo:
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {sinLiq.map((c) => (
-                    <button key={c.id} onClick={() => abrirCliente(c.id)} style={{ ...font, cursor: "pointer", fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 9999, background: "rgba(245,158,11,0.18)", border: "1px solid rgba(245,158,11,0.5)", color: "#7A5104" }}>
+                    <button key={c.id} onClick={() => abrirCliente(c.id)} style={{ ...font, cursor: "pointer", fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 9999, background: "rgba(245,158,11,0.18)", border: "1px solid rgba(245,158,11,0.5)", color: "#7A5104" }}>
                       {c.nombre}
                     </button>
                   ))}
@@ -395,7 +395,7 @@ export default function PanelCutoffs({
               </div>
             )}
 
-            <div style={{ marginTop: 10, fontSize: 11, color: C.txt3, lineHeight: 1.5 }}>
+            <div style={{ marginTop: 10, fontSize: 12, color: C.txt3, lineHeight: 1.5 }}>
               Los defaults son fechas <strong>tentativas</strong> (amarillo): confirmá cada una con ✓ o editándola — editar una fecha siempre la marca confirmada.
               Q2 usa el día indicado pero del mes siguiente al objetivo (regla acordada: el corte de la 2ª quincena corre con el cierre de mes).
             </div>

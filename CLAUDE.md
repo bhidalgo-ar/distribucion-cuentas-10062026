@@ -9,6 +9,8 @@ Sandbox para simular reasignaciones de clientes entre analistas/jefaturas y reac
 - **v2 pendiente / pausado**: (a) integración Monday API: workflow `.github/workflows/refresh-snapshot.yml` ya pusheado, secret `MONDAY_API_TOKEN` NO creado todavía; botón "Aplicar cut-offs de Monday" del paso 3 del PLAN-V2.md sin implementar. (b) Escenarios guardados en localStorage. (c) Sugeridor greedy. Ver `PLAN-V2.md` para el detalle y `memory/v2_alcance_sin_api.md` para el motivo de la pausa de (a).
 - Regla de trabajo con el usuario: **brainstorming y acuerdo antes de codear cualquier feature nueva**. Presentar opciones con clasificación 1–10. Español rioplatense. Citar siempre tablero/columna de cada dato; nunca inventar valores.
 
+**Marca en pantalla:** Plus Jakarta Sans desde 12 px, sin mayúsculas sostenidas ni emojis. Los colores salen de la constante `C` de `src/simulador-reorg.jsx`: `ok` / `warn` / `err` son rellenos y `okTx` / `warnTx` / `errTx`, su versión para texto. Fechas en pantalla: dd/mm/aaaa.
+
 ## Fuentes de datos (Monday, solo lectura)
 
 ### Matrix Complejidad Clientes — board `6552205482` (fuente de verdad de asignaciones)

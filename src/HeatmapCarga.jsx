@@ -13,6 +13,8 @@ import {
 // Diseño acordado en PLAN-V2.md (Q1-A, Q2-A, Q3-A, Q4-A, Q5-A, Q6 confirmado, Q7-A).
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+// "2026-12-22" → "22/12/2026"
+const fechaCorta = (iso) => String(iso).split("-").reverse().join("/");
 const DOW = ["D", "L", "M", "X", "J", "V", "S"];
 
 export default function HeatmapCarga({
@@ -146,7 +148,7 @@ export default function HeatmapCarga({
     }
     return `rgb(${r},${g},${b})`;
   };
-  const textoCelda = (h) => (h && h / max > 0.45 ? "#FFF" : C.navy);
+  const textoCelda = (h) => (h ? C.navyDeep : C.navy);
 
   const fmt = (iso) => {
     const d = aDate(iso);
@@ -177,19 +179,19 @@ export default function HeatmapCarga({
 
   // Helpers visuales internos.
   const Chip = ({ titulo, antes, despues, delta, mejor }) => {
-    const color = delta === 0 ? C.txt3 : mejor ? C.ok : C.err;
+    const color = delta === 0 ? C.txt3 : mejor ? C.okTx : C.errTx;
     const arrow = delta === 0 ? "·" : delta > 0 ? "▲" : "▼";
     return (
       <div style={{ background: C.off, border: `1px solid ${C.borde}`, borderRadius: 10, padding: "8px 12px", minWidth: 130, flex: 1 }}>
-        <div style={{ fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: C.txt3 }}>{titulo}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: C.txt3 }}>{titulo}</div>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 4 }}>
           <span style={{ fontSize: 22, fontWeight: 700, color: C.navy, lineHeight: 1 }}>{despues}</span>
           {delta !== 0 ? (
-            <span style={{ fontSize: 11, fontWeight: 700, color }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color }}>
               {arrow} {Math.abs(delta)} <span style={{ color: C.txt3, fontWeight: 600 }}>(antes {antes})</span>
             </span>
           ) : (
-            <span style={{ fontSize: 11, color: C.txt3 }}>= antes</span>
+            <span style={{ fontSize: 12, color: C.txt3 }}>= antes</span>
           )}
         </div>
       </div>
@@ -212,7 +214,7 @@ export default function HeatmapCarga({
             Calendario de carga {expanded ? "▾" : "▸"}
           </button>
           <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
-            <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 11.5, fontWeight: 600, color: "#FFF", cursor: "pointer" }}>
+            <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, fontWeight: 600, color: "#FFF", cursor: "pointer" }}>
               <input
                 type="checkbox"
                 checked={ajustarPorComplejidad}
@@ -221,7 +223,7 @@ export default function HeatmapCarga({
               />
               Ajustar horas por complejidad (×C/3)
             </label>
-            <span style={{ fontSize: 11, color: C.txt3 }}>
+            <span style={{ fontSize: 12, color: C.claro }}>
               {fechas.length} días hábiles · {eventosAsig.length} hitos
             </span>
           </div>
@@ -235,10 +237,10 @@ export default function HeatmapCarga({
               <Chip titulo="Choques duros" antes={indBase.choquesDuros} despues={indAsig.choquesDuros} delta={deltaDuros} mejor={deltaDuros < 0} />
               <Chip titulo="Advertencias (≤2d)" antes={indBase.advertencias} despues={indAsig.advertencias} delta={deltaAdv} mejor={deltaAdv < 0} />
               <div style={{ background: C.off, border: `1px solid ${C.borde}`, borderRadius: 10, padding: "8px 12px", minWidth: 200, flex: 2 }}>
-                <div style={{ fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: C.txt3 }}>Pico actual</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: C.txt3 }}>Pico actual</div>
                 {indAsig.pico.analista ? (
                   <div style={{ fontSize: 13, fontWeight: 700, color: C.navy, marginTop: 4 }}>
-                    {indAsig.pico.analista} · {indAsig.pico.fecha} ·{" "}
+                    {indAsig.pico.analista} · {fechaCorta(indAsig.pico.fecha)} ·{" "}
                     <span style={{ color: C.celeste }}>{indAsig.pico.horas}h</span>
                   </div>
                 ) : (
@@ -261,7 +263,7 @@ export default function HeatmapCarga({
               </div>
             ) : (
               <div style={{ border: `1px solid ${C.borde}`, borderRadius: 10, overflow: "auto", maxHeight: 540 }}>
-                <table style={{ borderCollapse: "separate", borderSpacing: 0, fontSize: 11, color: C.navy, width: "max-content", minWidth: "100%" }}>
+                <table style={{ borderCollapse: "separate", borderSpacing: 0, fontSize: 12, color: C.navy, width: "max-content", minWidth: "100%" }}>
                   <thead>
                     <tr>
                       <th
@@ -269,7 +271,7 @@ export default function HeatmapCarga({
                           position: "sticky", left: 0, top: 0, zIndex: 4, background: "#FFF",
                           borderBottom: `1px solid ${C.borde}`, borderRight: `1px solid ${C.borde}`,
                           padding: "6px 10px", minWidth: 130, textAlign: "left",
-                          fontSize: 10, color: C.txt3, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em",
+                          fontSize: 12, color: C.txt3, fontWeight: 700,
                         }}
                       >
                         Analista
@@ -281,8 +283,7 @@ export default function HeatmapCarga({
                           style={{
                             position: "sticky", top: 0, zIndex: 2, background: "#FFF",
                             borderBottom: `1px solid ${C.borde}`, borderRight: `1px solid ${C.borde}`,
-                            padding: "6px 4px", fontSize: 10, color: C.celeste, fontWeight: 700,
-                            textTransform: "uppercase", letterSpacing: "0.07em",
+                            padding: "6px 4px", fontSize: 12, color: C.celeste, fontWeight: 700,
                           }}
                         >
                           {m.label}
@@ -307,8 +308,8 @@ export default function HeatmapCarga({
                               padding: "4px 0", minWidth: 30, textAlign: "center", fontWeight: 700,
                             }}
                           >
-                            <div style={{ fontSize: 11, color: C.navy }}>{f.dia}</div>
-                            <div style={{ fontSize: 9, color: C.txt3, fontWeight: 600 }}>{f.dow}</div>
+                            <div style={{ fontSize: 12, color: C.navy }}>{f.dia}</div>
+                            <div style={{ fontSize: 12, color: C.txt3, fontWeight: 600 }}>{f.dow}</div>
                           </th>
                         );
                       })}
@@ -323,7 +324,7 @@ export default function HeatmapCarga({
                               position: "sticky", left: 0, zIndex: 1, background: C.off,
                               borderBottom: `1px solid ${C.borde}`, borderRight: `1px solid ${C.borde}`,
                               padding: "4px 10px",
-                              fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: C.txt3,
+                              fontSize: 12, fontWeight: 700, color: C.txt3,
                             }}
                           >
                             Jef. {g.jef}
@@ -354,7 +355,7 @@ export default function HeatmapCarga({
                                   style={{
                                     background: colorCelda(horas),
                                     color: textoCelda(horas),
-                                    fontSize: 10.5, fontWeight: 700, textAlign: "center",
+                                    fontSize: 12, fontWeight: 700, textAlign: "center",
                                     minWidth: 30, height: 30,
                                     borderBottom: `1px solid ${C.borde}`,
                                     cursor: items ? "pointer" : "default",
@@ -380,7 +381,7 @@ export default function HeatmapCarga({
             )}
 
             {/* Leyenda */}
-            <div style={{ marginTop: 10, display: "flex", gap: 14, flexWrap: "wrap", fontSize: 11, color: C.txt2, alignItems: "center" }}>
+            <div style={{ marginTop: 10, display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12, color: C.txt2, alignItems: "center" }}>
               <span>
                 <span style={{ display: "inline-block", width: 12, height: 12, background: C.ok, borderRadius: 2, verticalAlign: "middle", marginRight: 4 }} /> Liviano
               </span>
@@ -422,8 +423,8 @@ export default function HeatmapCarga({
               ...font,
             }}
           >
-            <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: C.celeste, marginBottom: 4 }}>
-              {popover.analista} · {popover.fecha}
+            <div style={{ fontSize: 12, fontWeight: 700, color: C.celeste, marginBottom: 4 }}>
+              {popover.analista} · {fechaCorta(popover.fecha)}
             </div>
             <div style={{ fontSize: 12, color: C.txt2, marginBottom: 8 }}>
               {popover.items.length} hito{popover.items.length === 1 ? "" : "s"} · {popover.items.reduce((s, x) => s + x.horas, 0).toFixed(1)}h total
@@ -446,7 +447,7 @@ export default function HeatmapCarga({
             </div>
             <button
               onClick={() => setPopover(null)}
-              style={{ ...font, marginTop: 10, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "5px 14px", fontSize: 11, fontWeight: 600, color: C.txt2, cursor: "pointer", display: "block", marginLeft: "auto" }}
+              style={{ ...font, marginTop: 10, background: "none", border: `1px solid ${C.borde}`, borderRadius: 9999, padding: "5px 14px", fontSize: 12, fontWeight: 600, color: C.txt2, cursor: "pointer", display: "block", marginLeft: "auto" }}
             >
               Cerrar
             </button>
